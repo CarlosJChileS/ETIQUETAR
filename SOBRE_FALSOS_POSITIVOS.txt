@@ -1,0 +1,78 @@
+========================================
+FALSOS POSITIVOS DE ANTIVIRUS
+========================================
+
+¿POR QUE WINDOWS DEFENDER DETECTA LA APLICACION COMO VIRUS?
+============================================================
+
+Esta aplicacion NO es un virus. Es un FALSO POSITIVO muy comun
+con ejecutables creados con PyInstaller por estas razones:
+
+1. Empaquetado: PyInstaller crea un ejecutable que se auto-extrae,
+   comportamiento similar al de algunos malware.
+
+2. Sin firma digital: Los ejecutables sin certificado digital
+   (que cuesta $300-500/año) son mas sospechosos.
+
+3. Archivo nuevo: Windows Defender marca preventivamente archivos
+   sin historial de uso.
+
+4. Heuristicas: Detecta patrones de empaquetado de Python.
+
+
+COMO VERIFICAR QUE ES SEGURO:
+==============================
+
+1. Escanea en VirusTotal.com
+   - Algunos antivirus pueden detectarlo (falso positivo)
+   - Los motores mas confiables (Microsoft, Google) no deberian
+
+2. Codigo fuente abierto
+   - Todo el codigo Python esta disponible
+   - El ejecutable se construye desde ese codigo
+
+3. Sin conexiones de red sospechosas
+   - Solo servidor local (localhost:5000)
+   - No envia datos a internet
+
+
+SOLUCIONES:
+===========
+
+A) OPCION RAPIDA - Agregar exclusion (RECOMENDADO):
+   1. Ejecuta como administrador: AGREGAR_A_DEFENDER.bat
+   2. O manualmente en Windows Security → Exclusiones
+
+B) OPCION PROFESIONAL - Firma digital:
+   Requiere certificado de codigo ($300-500/año)
+   Para uso comercial serio, es la mejor opcion
+
+C) ALTERNATIVA - Usar Python directamente:
+   Si tienes Python instalado:
+   1. Instala dependencias: instalar.bat
+   2. Ejecuta: iniciar.bat
+
+
+PARA CLIENTES/USUARIOS FINALES:
+================================
+
+Mensaje recomendado:
+"Esta aplicacion es detectada como falso positivo por ser un
+ejecutable Python empaquetado. Es completamente segura. Para
+usarla, agrega una exclusion en Windows Defender o ejecuta
+el script AGREGAR_A_DEFENDER.bat como administrador."
+
+
+MEJORAS FUTURAS PARA ELIMINAR EL PROBLEMA:
+===========================================
+
+1. Firmar digitalmente el ejecutable (requiere certificado)
+2. Distribuir como instalador MSI/InnoSetup
+3. Publicar en Microsoft Store
+4. Construir reputacion subiendo a VirusTotal regularmente
+
+
+CONTACTO:
+=========
+Si tienes dudas sobre la seguridad de esta aplicacion,
+revisa el codigo fuente o contacta al desarrollador.

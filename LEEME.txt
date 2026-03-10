@@ -1,0 +1,89 @@
+========================================
+   ETIQUETAR APP - INSTRUCCIONES
+========================================
+
+SI WINDOWS DEFENDER BLOQUEA EL PROGRAMA:
+=========================================
+
+Opcion 1 (MAS FACIL):
+---------------------
+1. Haz click derecho en "AGREGAR_A_DEFENDER.bat"
+2. Selecciona "Ejecutar como administrador"
+3. Presiona cualquier tecla cuando se solicite
+4. Espera a que diga "EXCLUSION AGREGADA EXITOSAMENTE"
+5. Ya puedes usar el programa sin problemas
+
+Opcion 2 (MANUAL):
+------------------
+1. Abre Windows Security (Seguridad de Windows)
+2. Ve a "Proteccion contra virus y amenazas"
+3. Click en "Administrar configuracion"
+4. Baja hasta "Exclusiones"
+5. Click en "Agregar o quitar exclusiones"
+6. Click en "Agregar una exclusion" y selecciona "Carpeta"
+7. Selecciona esta carpeta completa (EtiquetarApp)
+8. Listo, ya no sera bloqueada
+
+Opcion 3 (CUANDO APAREZCA LA ALERTA):
+--------------------------------------
+1. Cuando Windows diga "Windows protegió tu PC"
+2. Click en "Mas informacion"
+3. Click en "Ejecutar de todas formas"
+
+
+COMO USAR LA APLICACION:
+=========================
+
+Forma recomendada:
+------------------
+- Haz doble click en "INICIAR_APLICACION.bat"
+- Se abrira una ventana negra (NO LA CIERRES)
+- Tu navegador se abrira automaticamente con la aplicacion
+- Usa la aplicacion normalmente
+- Cuando termines, cierra la ventana negra
+
+Forma directa:
+--------------
+- Haz doble click en "EtiquetarApp.exe"
+- (Pero si hay error, la ventana se cerrara rapido)
+
+
+NOTA IMPORTANTE:
+================
+Este programa NO es un virus. Windows Defender a veces
+marca ejecutables nuevos como sospechosos (falso positivo).
+
+Es una aplicacion Python empaquetada con PyInstaller, una
+herramienta legitima usada por miles de desarrolladores.
+
+¿POR QUE PASA ESTO?
+- Ejecutables sin firma digital (certificado cuesta $300-500/año)
+- Archivos nuevos sin historial de uso
+- PyInstaller auto-extrae archivos (similar a como trabaja malware)
+
+ES COMPLETAMENTE SEGURO:
+- Codigo fuente disponible para revision
+- Solo corre localmente (localhost:5000)
+- No envia datos a internet
+- Lee archivos Excel y genera etiquetas, nada mas
+
+Para mas detalles tecnicos, lee: SOBRE_FALSOS_POSITIVOS.txt
+
+
+SEGURIDAD Y ROBUSTEZ (PARA CLIENTES):
+=====================================
+- Validacion estricta de archivos Excel y parametros de impresion
+- Limites de tamano y volumen para prevenir sobrecarga
+- Manejo de errores controlado en frontend y backend
+- Cabeceras HTTP de seguridad (anti-clickjacking, no-sniff, CSP)
+- Proteccion frente a entradas invalidas y JSON malformado
+
+Mensaje recomendado de venta:
+"Aplicacion con seguridad reforzada para operacion estable,
+validaciones defensivas y manejo seguro de errores."
+
+Nota legal recomendada:
+"Ningun software puede garantizar riesgo cero absoluto,
+pero esta app aplica buenas practicas modernas de seguridad."
+
+Si tienes problemas, contacta al desarrollador.

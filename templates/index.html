@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Impresor de Etiquetas Térmicas</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header>
+  <button id="btnMenuToggle" class="btn-menu-toggle" aria-label="Abrir menú">
+    <i data-lucide="menu" class="icon"></i>
+  </button>
+  <div class="logo"><i data-lucide="tag" class="icon"></i> <span class="logo-text">Impresor de Etiquetas</span></div>
+  <div class="header-actions">
+    <button id="btnDarkMode" class="btn" title="Alternar modo oscuro" aria-label="Modo oscuro">
+      <i data-lucide="moon" class="icon"></i>
+    </button>
+    <button id="btnPrint" class="btn btn-primary" disabled>
+      <i data-lucide="printer" class="icon"></i> <span class="btn-text">Imprimir</span>
+    </button>
+  </div>
+</header>
+
+<!-- ========== MAIN LAYOUT ========== -->
+<main>
+
+  <!-- ===== LEFT PANEL: CONFIGURATION ===== -->
+  <aside id="panel">
+
+    <!-- SECTION 1: Upload Excel -->
+    <section class="card">
+      <h2><i data-lucide="file-spreadsheet" class="icon"></i> 1. Archivo Excel</h2>
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" hidden />
+        <div class="drop-content">
+          <i data-lucide="folder-open" class="drop-icon-svg"></i>
+          <p>Arrastra tu Excel aquí<br/>o haz clic para elegir</p>
+        </div>
+      </div>
+      <div id="fileInfo" class="file-info hidden"></div>
+      <div class="input-group">
+        <label for="headerRowInput"><i data-lucide="arrow-down-to-line" class="icon-xs"></i> Fila de encabezado (número de fila con los nombres de columna)</label>
+        <div class="header-row-wrap">
+          <input type="number" id="headerRowInput" value="1" min="1" max="100" step="1" />
+          <span class="hint-inline">Fila 1 = primera fila del archivo</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="selSheetName"><i data-lucide="table-properties" class="icon-xs"></i> Hoja a tomar en cuenta</label>
+        <select id="selSheetName" disabled>
+          <option value="">- se detecta al subir el Excel -</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Label size -->
+    <section class="card">
+      <h2><i data-lucide="ruler" class="icon"></i> 2. Tamaño de etiqueta</h2>
+      <div class="size-presets">
+        <button class="size-btn active" data-w="50.8" data-h="25.4">2" × 1"</button>
+        <button class="size-btn" data-w="25.4" data-h="50.8">1" × 2"</button>
+        <button class="size-btn" data-w="50.8" data-h="76.2">2" × 3"</button>
+        <button class="size-btn" data-w="101.6" data-h="152.4">4" × 6"</button>
+        <button class="size-btn" id="btnCustomSize">Personalizado</button>
+      </div>
+      <div class="custom-size">
+        <div class="input-group">
+          <label for="customW">Ancho (mm)</label>
+          <input type="number" id="customW" value="50.8" min="10" max="300" step="0.1" />
+        </div>
+        <div class="input-group">
+          <label for="customH">Alto (mm)</label>
+          <input type="number" id="customH" value="25.4" min="10" max="300" step="0.1" />
+        </div>
+      </div>
+      <div class="size-display">
+        Tamaño actual: <strong id="sizeLabel">50.8 × 25.4 mm</strong>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Barcode column -->
+    <section class="card" id="sectionBarcode">
+      <h2><i data-lucide="barcode" class="icon"></i> 3. Código de barras <span class="badge-required" title="Campo obligatorio">*</span></h2>
+      <div class="input-group">
+        <label for="selBarcodeCol">Columna con el código <span class="badge-required">*</span></label>
+        <select id="selBarcodeCol" disabled>
+          <option value="">— sube un Excel primero —</option>
+        </select>
+        <div id="barcodeValidationMsg" class="validation-message hidden"></div>
+      </div>
+      <div class="input-group">
+        <label for="selBarcodeType">Tipo de código de barras</label>
+        <select id="selBarcodeType">
+          <option value="code128">Code 128 (General)</option>
+          <option value="ean13">EAN-13 (13 dígitos)</option>
+          <option value="ean8">EAN-8 (8 dígitos)</option>
+          <option value="upca">UPC-A (12 dígitos)</option>
+          <option value="code39">Code 39 (Alfanumérico)</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle">
+          <input type="checkbox" id="chkShowBarcode" checked />
+          <span class="slider"></span>
+        </div>
+        <label for="chkShowBarcode">Mostrar imagen de barras</label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle">
+          <input type="checkbox" id="chkShowBarcodeText" />
+          <span class="slider"></span>
+        </div>
+        <label for="chkShowBarcodeText">Mostrar número debajo de barras</label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle">
+          <input type="checkbox" id="chkBarcodeAutoFit" checked />
+          <span class="slider"></span>
+        </div>
+        <label for="chkBarcodeAutoFit">Ajustar automáticamente al ancho <span class="hint-inline">(recomendado)</span></label>
+      </div>
+      <div class="barcode-sliders sliders-disabled" id="barcodeSliders">
+        <div class="slider-row">
+          <span class="slider-lbl">Alto de barras</span>
+          <input type="range" id="barcodeHeight" min="5" max="50" step="1" value="12" />
+          <span id="barcodeHeightVal" class="slider-val">12 mm</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-lbl">Grosor</span>
+          <input type="range" id="barcodeWidth" min="0.3" max="3.0" step="0.1" value="1.0" />
+          <span id="barcodeWidthVal" class="slider-val">1.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Row selection -->
+    <section class="card" id="sectionRows">
+      <h2><i data-lucide="rows" class="icon"></i> 4. Filas a imprimir</h2>
+      <div class="row-mode-tabs">
+        <button class="tab-btn active" data-mode="all">Todas</button>
+        <button class="tab-btn" data-mode="range">Rango</button>
+        <button class="tab-btn" data-mode="pick">Selección manual</button>
+      </div>
+      <div id="rowModeAll" class="row-mode-panel">
+        <p class="hint" id="rowCountHint">— Sube un Excel para ver las filas —</p>
+      </div>
+      <div id="rowModeRange" class="row-mode-panel hidden">
+        <div class="range-inputs">
+          <div class="input-group">
+            <label for="rangeFrom">Desde (fila)</label>
+            <input type="number" id="rangeFrom" value="1" min="1" />
+          </div>
+          <div class="input-group">
+            <label for="rangeTo">Hasta (fila)</label>
+            <input type="number" id="rangeTo" value="10" min="1" />
+          </div>
+        </div>
+      </div>
+      <div id="rowModePick" class="row-mode-panel hidden">
+        <div class="row-pick-search-wrapper">
+          <input type="text" id="rowPickSearch" class="row-pick-search" placeholder="Buscar por número o contenido..." />
+          <div class="row-pick-actions">
+            <button type="button" id="btnPickAll" class="btn-pick-action">Todas</button>
+            <button type="button" id="btnPickNone" class="btn-pick-action">Ninguna</button>
+          </div>
+        </div>
+        <div id="rowPickTable" class="row-pick-table"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Label Design -->
+    <section class="card" id="sectionDesign">
+      <h2><i data-lucide="palette" class="icon"></i> 5. Diseño de etiqueta</h2>
+      <div class="design-controls">
+        <div class="input-group">
+          <label for="selRotation">Rotación de etiqueta</label>
+          <select id="selRotation">
+            <option value="0">Sin rotación (0°)</option>
+            <option value="90">90° (derecha)</option>
+            <option value="180">180° (invertida)</option>
+            <option value="270">270° (izquierda)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="labelPadding">Relleno interno</label>
+          <div class="input-with-unit">
+              <input type="number" id="labelPadding" value="1.5" min="0" max="20" step="0.5" />
+            <span class="unit-lbl">mm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="fontFamily">Fuente global</label>
+          <select id="fontFamily">
+            <option value="system-ui, sans-serif">Sistema (predeterminado)</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Helvetica, sans-serif">Helvetica</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="monospace">Monospace</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="copiesPerLabel">Copias por etiqueta <span class="badge-required">*</span></label>
+          <input type="number" id="copiesPerLabel" value="1" min="1" max="99" step="1" style="width:70px" />
+          <span class="hint-inline">Mínimo 1, máximo 99</span>
+          <div id="copiesValidationMsg" class="validation-message hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Extra fields -->
+    <section class="card" id="sectionFields">
+      <h2><i data-lucide="layout-list" class="icon"></i> 6. Campos de la etiqueta <span class="badge-required" title="Mínimo 1 campo obligatorio">*</span></h2>
+      <p class="hint">Elige qué columnas mostrar y en qué orden (arrastra para reordenar). Mínimo 1 campo debe estar seleccionado.</p>
+      <div id="fieldsList" class="fields-list">
+        <p class="placeholder">Sin columnas — sube un Excel.</p>
+      </div>
+      <div id="fieldsValidationMsg" class="validation-message hidden"></div>
+    </section>
+
+    <section class="card" id="sectionHistory">
+      <h2><i data-lucide="history" class="icon"></i> 7. Historial de impresión</h2>
+      <p class="hint">Puedes reimprimir trabajos anteriores para revisar si salieron bien o faltó algo.</p>
+      <div class="history-actions">
+        <input type="text" id="historySearch" class="row-pick-search" placeholder="Buscar en historial..." style="margin-bottom: 8px;" />
+        <button id="btnClearHistory" class="btn-pick-action" type="button">Limpiar historial</button>
+      </div>
+      <div id="printHistoryList" class="print-history-list">
+        <p class="placeholder">Todavía no hay impresiones registradas.</p>
+      </div>
+    </section>
+
+    <section class="card" id="sectionTemplates">
+      <h2><i data-lucide="bookmark" class="icon"></i> 8. Plantillas</h2>
+      <p class="hint">Guarda tu configuración actual para reutilizarla después.</p>
+      <div class="template-controls">
+        <div class="input-group">
+          <label for="templateName">Nombre de plantilla</label>
+          <input type="text" id="templateName" placeholder="Ej: Etiquetas productos" maxlength="50" />
+        </div>
+        <div class="template-actions">
+          <button id="btnSaveTemplate" class="btn btn-primary" type="button">
+            <i data-lucide="save" class="icon"></i> Guardar plantilla
+          </button>
+        </div>
+      </div>
+      <div id="templatesList" class="templates-list">
+        <p class="placeholder">No hay plantillas guardadas.</p>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ===== RIGHT PANEL: PREVIEW ===== -->
+  <section id="previewPanel">
+    <div class="preview-header">
+      <h2>Vista previa</h2>
+      <div class="preview-sel-info">
+        <span id="previewSelInfo"></span>
+        <button class="sel-quick-btn" id="btnSelAll">Todas</button>
+        <button class="sel-quick-btn" id="btnSelNone">Ninguna</button>
+      </div>
+      <div class="preview-controls">
+        <label>Zoom:
+          <input type="range" id="zoomSlider" min="50" max="300" value="100" />
+          <span id="zoomVal">100%</span>
+        </label>
+      </div>
+    </div>
+    <div id="previewArea" class="preview-area">
+      <div class="empty-msg">Sube un Excel y configura las opciones para ver la vista previa.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ========== PRINT TEMPLATE (hidden on screen) ========== -->
+<div id="printRoot" class="print-only"></div>
+
+<div id="historyDetailModal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyDetailTitle">
+  <div class="history-modal-panel">
+    <div class="history-modal-head">
+      <h3 id="historyDetailTitle">Detalle de impresion</h3>
+      <button id="btnHistoryDetailClose" class="btn-pick-action" type="button">Cerrar</button>
+    </div>
+    <div id="historyDetailMeta" class="history-detail-meta"></div>
+    <div id="historyDetailBody" class="history-detail-grid"></div>
+    <div class="history-modal-actions">
+      <button id="btnHistoryDetailPrint" class="btn btn-primary" type="button">Reimprimir este trabajo</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

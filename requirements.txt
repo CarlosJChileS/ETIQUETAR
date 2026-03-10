@@ -1,0 +1,7 @@
+flask
+flask-compress
+openpyxl
+xlrd
+python-barcode[images]
+Pillow
+pyinstaller
