@@ -23,16 +23,14 @@ Comparte el archivo: `instalador_output\EtiquetarApp_Instalador.exe`
 - ✅ Instala la aplicación en Archivos de Programa
 - ✅ Crea acceso directo en el escritorio
 - ✅ Crea entrada en el menú inicio
-- ✅ Agrega exclusión a Windows Defender (requiere admin)
 - ✅ Crea carpetas necesarias (uploads, logs)
 - ✅ Incluye desinstalador profesional
 - ✅ Se ve profesional y confiable
 
 ### El cliente solo debe:
 1. Hacer doble clic en EtiquetarApp_Instalador.exe
-2. Aceptar permisos de administrador (si se solicitan)
-3. Siguiente → Siguiente → Instalar → Finalizar
-4. ¡Listo! Ya puede usar la aplicación
+2. Siguiente → Siguiente → Instalar → Finalizar
+3. ¡Listo! Ya puede usar la aplicación
 
 ---
 
@@ -53,8 +51,7 @@ Comparte el archivo ZIP con estas instrucciones:
 
 **INSTRUCCIONES PARA EL CLIENTE:**
 1. Descomprime el ZIP en cualquier carpeta
-2. PRIMERA VEZ: Click derecho en "AGREGAR_A_DEFENDER.bat" → Ejecutar como administrador
-3. Usa "INICIAR_APLICACION.bat" para ejecutar la app
+2. Usa "INICIAR_APLICACION.bat" para ejecutar la app
 
 ---
 
@@ -75,7 +72,6 @@ Usa la OPCIÓN 1 (Instalador con Inno Setup)
 **Ventajas:**
 - Se ve profesional como cualquier software comercial
 - El cliente no ve nada técnico, solo "siguiente, siguiente"
-- Maneja Windows Defender automáticamente
 - Incluye desinstalador
 - Genera confianza
 

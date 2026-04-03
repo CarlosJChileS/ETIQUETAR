@@ -761,7 +761,8 @@ main {
   line-height: 1.2;
 }
 
-.history-detail-preview-content .pl-field {
+.history-detail-preview-content .pl-field,
+.history-detail-preview-content .lc-field {
   width: 100%;
   text-align: center;
   overflow: hidden;
@@ -769,7 +770,8 @@ main {
   white-space: nowrap;
 }
 
-.history-detail-preview-content .pl-barcode-img {
+.history-detail-preview-content .pl-barcode-img,
+.history-detail-preview-content .lc-barcode-img {
   max-width: 100%;
   max-height: 58%;
   object-fit: contain;
@@ -1069,6 +1071,42 @@ main {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+/* Texto multilínea (↵): mismo reparto que al imprimir — código más bajo, descripción con el resto */
+.label-card:has(.label-text-wrap) {
+  align-items: stretch;
+}
+
+.label-card:has(.label-text-wrap) .lc-barcode-wrap {
+  flex: 0 1 auto;
+  max-height: 42%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.label-card:has(.label-text-wrap) .lc-barcode-wrap .lc-barcode-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100% !important;
+  height: auto;
+  object-fit: contain;
+  object-position: top center;
+  flex-shrink: 1;
+}
+
+.label-card .lc-field.label-text-wrap {
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* ============================================================
@@ -1726,41 +1764,100 @@ main {
 }
 
 @media print {
-  /* Hide everything except the print root */
+  html, body {
+    margin: 0;
+    padding: 0;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+  }
+
   body > *:not(#printRoot) { display: none !important; }
   #printRoot { display: block; }
 
-  /* Page size set via JS using a <style> tag injected before printing */
   @page {
     margin: 0;
   }
 
-  .print-label {
-    background: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    overflow: hidden;
+  .print-label.label-card {
     page-break-after: always;
     break-after: page;
-    gap: 1mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-sizing: border-box;
   }
 
-  .print-label .pl-field {
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-    line-height: 1.25;
+  .print-label.label-card:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-label:has(.label-text-wrap) {
+    align-items: stretch;
+  }
+
+  .print-label > div {
+    box-sizing: border-box;
+    align-self: stretch;
     width: 100%;
   }
 
+  .print-label .print-label-content {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .print-label:has(.label-text-wrap) .lc-barcode-wrap,
+  .print-label:has(.label-text-wrap) .pl-barcode-wrap {
+    flex: 0 1 auto;
+    max-height: 42%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .print-label:has(.label-text-wrap) .lc-barcode-wrap .lc-barcode-img,
+  .print-label:has(.label-text-wrap) .pl-barcode-wrap .pl-barcode-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100% !important;
+    height: auto;
+    object-fit: contain;
+    object-position: top center;
+    flex-shrink: 1;
+  }
+
+  .print-label .lc-field,
+  .print-label .pl-field {
+    box-sizing: border-box;
+    min-width: 0;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.25;
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .print-label .lc-field.label-text-wrap,
+  .print-label .pl-field.label-text-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .print-label .lc-barcode-img,
   .print-label .pl-barcode-img {
     max-width: 100%;
     height: auto;
     display: block;
+    flex-shrink: 0;
+    image-rendering: crisp-edges;
   }
 }
 
@@ -2395,6 +2492,7 @@ main {
 }
 
 .label-card {
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid #999;
   border-radius: 4px;
@@ -2409,6 +2507,8 @@ main {
 }
 
 .label-card .lc-field {
+  box-sizing: border-box;
+  min-width: 0;
   /* font-size set inline by JS per field */
   text-align: center;
   white-space: nowrap;
@@ -2482,54 +2582,5 @@ main {
 
   .preview-controls input[type=range] {
     width: 84px;
-  }
-}
-
-
-/* ============================================================
-   PRINT STYLES
-   ============================================================ */
-@media screen {
-  #printRoot { display: none; }
-}
-
-@media print {
-  /* Hide everything except the print root */
-  body > *:not(#printRoot) { display: none !important; }
-  #printRoot { display: block; }
-
-  /* Page size set via JS using a <style> tag injected before printing */
-  @page {
-    margin: 0;
-  }
-
-  .print-label {
-    background: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    overflow: hidden;
-    page-break-after: always;
-    break-after: page;
-    /* padding set inline via JS (labelPadding state) */
-    gap: 1mm;
-  }
-
-  .print-label .pl-field {
-    /* font-size set inline by JS per field */
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-    line-height: 1.25;
-    width: 100%;
-  }
-
-  .print-label .pl-barcode-img {
-    max-width: 100%;
-    height: auto;
-    display: block;
   }
 }

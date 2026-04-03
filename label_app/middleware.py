@@ -16,10 +16,10 @@ def configure_performance_headers(app):
 
     @app.after_request
     def add_performance_headers(response):
-        # Cache static assets for 1 hour
         if request.path.startswith("/static/"):
-            response.cache_control.max_age = 3600
-            response.cache_control.public = True
+            response.cache_control.no_cache = True
+            response.cache_control.no_store = True
+            response.cache_control.must_revalidate = True
 
         # Prevent caching of API responses
         elif request.path.startswith(("/upload", "/barcode")):
@@ -38,7 +38,7 @@ def configure_performance_headers(app):
         csp_policy = (
             "default-src 'self'; "
             "script-src 'self' https://unpkg.com; "
-            "style-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; "
             "connect-src 'self'; "
             "font-src 'self' data:; "

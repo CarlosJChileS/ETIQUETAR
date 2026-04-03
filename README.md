@@ -134,7 +134,6 @@ Los ejecutables empaquetados con PyInstaller pueden marcarse como sospechosos po
 Archivos relacionados:
 
 - `SOBRE_FALSOS_POSITIVOS.txt`
-- `AGREGAR_A_DEFENDER.bat`
 
 ## Licencia
 

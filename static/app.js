@@ -115,6 +115,12 @@ const CONFIG_KEY = "etiquetar.config.v1";
 
 function mmToPx(mm) { return mm * MM_TO_PX; }
 
+const PT_TO_CSS_PX = 96 / 72;
+
+function fieldFontSizePx(fontSizePt, zoomFactor) {
+  return fontSizePt * PT_TO_CSS_PX * zoomFactor;
+}
+
 function clampNumber(value, min, max, fallback) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
@@ -259,13 +265,14 @@ function buildLabelContent(row, forPrint = false) {
 
   enabledFields.forEach(f => {
 
-    // ─ Barcode slot (position is controlled by drag order)
+    // ─ Barcode slot
     if (f.isBarcodeSlot) {
       if (!state.barcodeCol) return;
       const code = String(row[state.barcodeCol] || "").trim();
       if (!code) return;
 
       const wrapper = document.createElement("div");
+      wrapper.classList.add(forPrint ? "pl-barcode-wrap" : "lc-barcode-wrap");
       wrapper.style.width = "100%";
       wrapper.style.display = "flex";
       wrapper.style.justifyContent =
@@ -299,18 +306,28 @@ function buildLabelContent(row, forPrint = false) {
     const val = row[f.col] || "";
     if (!val) return;
     const div = document.createElement("div");
-    div.className = forPrint
-      ? `pl-field${f.isName ? " pl-name" : ""}`
-      : `lc-field${f.isName ? " lc-name" : ""}`;
+    const wrapCls = f.wrap ? " label-text-wrap" : "";
+    if (forPrint) {
+      div.className = `pl-field${f.isName ? " pl-name" : ""}${wrapCls}`;
+    } else {
+      div.className = `lc-field${f.isName ? " lc-name" : ""}${wrapCls}`;
+    }
     div.textContent = val;
     div.title = val;
 
-    div.style.fontSize     = forPrint ? `${f.fontSize}pt` : `${f.fontSize * 1.333 * z}px`;
+    div.style.fontSize     = forPrint ? `${f.fontSize}pt` : `${fieldFontSizePx(f.fontSize, z)}px`;
+    div.style.fontFamily   = state.fontFamily;
     div.style.fontWeight   = f.bold ? "bold" : "normal";
     div.style.textAlign    = f.align || "center";
+    div.style.color        = "#111827";
+    div.style.lineHeight   = "1.15";
     div.style.whiteSpace   = f.wrap ? "normal" : "nowrap";
     div.style.overflow     = "hidden";
     div.style.textOverflow = f.wrap ? "clip" : "ellipsis";
+    if (f.wrap) {
+      div.style.wordBreak = "break-word";
+      div.style.overflowWrap = "break-word";
+    }
     if (f.paddingTop) {
       div.style.paddingTop = forPrint
         ? `${f.paddingTop}mm`
@@ -1380,7 +1397,58 @@ function ensurePrintPageStyle(labelW, labelH) {
     pageStyle.id = "__printPageStyle";
     document.head.appendChild(pageStyle);
   }
-  pageStyle.textContent = `@page { size: ${labelW}mm ${labelH}mm; margin: 0; }`;
+  pageStyle.textContent = `
+    @page { size: ${labelW}mm ${labelH}mm; margin: 0; }
+    @media print {
+      html, body {
+        width: ${labelW}mm;
+        min-width: ${labelW}mm;
+        max-width: ${labelW}mm;
+      }
+      #printRoot {
+        width: ${labelW}mm;
+        min-width: ${labelW}mm;
+        max-width: ${labelW}mm;
+        margin: 0;
+        padding: 0;
+      }
+      .print-label {
+        width: ${labelW}mm !important;
+        height: ${labelH}mm !important;
+        margin: 0 !important;
+      }
+    }
+  `;
+}
+
+function shrinkPrintTexts() {
+  const MIN_PT = 1.5;
+  printRoot.style.display = "block";
+  printRoot.style.position = "absolute";
+  printRoot.style.visibility = "hidden";
+  printRoot.style.left = "-9999px";
+  printRoot.style.top = "0";
+
+  printRoot.querySelectorAll(".print-label").forEach(label => {
+    if (!label.getBoundingClientRect().height) return;
+
+    label.querySelectorAll(".label-text-wrap").forEach(el => {
+      let size = Number.parseFloat(el.style.fontSize);
+      if (!size || size <= MIN_PT) return;
+
+      el.style.overflow = "hidden";
+      while (size > MIN_PT && el.scrollHeight > el.clientHeight + 1) {
+        size = Math.max(size * 0.88, MIN_PT);
+        el.style.fontSize = `${size}pt`;
+      }
+    });
+  });
+
+  printRoot.style.display = "";
+  printRoot.style.position = "";
+  printRoot.style.visibility = "";
+  printRoot.style.left = "";
+  printRoot.style.top = "";
 }
 
 function printSnapshot(snapshot) {
@@ -1403,20 +1471,23 @@ function printSnapshot(snapshot) {
     printRoot.innerHTML = "";
     labels.forEach(html => {
       const label = document.createElement("div");
-      label.className = "print-label";
+      label.className = "print-label label-card";
       label.style.width = `${labelW}mm`;
       label.style.height = `${labelH}mm`;
       label.style.padding = `${padding}mm`;
       label.style.fontFamily = fontFamily;
-      
-      // Apply rotation if set
+      label.style.color = "#111827";
+      label.style.gap = "0.5mm";
+
       if (rotation) {
         label.style.transform = `rotate(${rotation}deg)`;
       }
-      
+
       label.innerHTML = html;
       printRoot.appendChild(label);
     });
+
+    shrinkPrintTexts();
 
     window.print();
   } finally {
