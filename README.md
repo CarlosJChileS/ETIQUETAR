@@ -1,140 +1,51 @@
 # EtiquetarApp
 
-Aplicacion web local para generar e imprimir etiquetas termicas desde archivos Excel, con generacion de codigos de barras y validaciones de seguridad.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
+![Excel](https://img.shields.io/badge/Input-Excel-217346?logo=microsoftexcel&logoColor=white)
+![Windows](https://img.shields.io/badge/Installer-Windows-0078D6?logo=windows&logoColor=white)
 
-## Tabla de contenido
+**Local web app that turns Excel product lists into printable thermal labels** — with automatic barcode generation, data validation, and a one-click Windows installer for non-technical users.
 
-- [Descripcion](#descripcion)
-- [Caracteristicas](#caracteristicas)
-- [Tecnologias](#tecnologias)
-- [Requisitos](#requisitos)
-- [Inicio rapido](#inicio-rapido)
-- [Uso de desarrollo](#uso-de-desarrollo)
-- [Construccion de ejecutable](#construccion-de-ejecutable)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [API principal](#api-principal)
-- [Seguridad y limites](#seguridad-y-limites)
-- [Antivirus y falsos positivos](#antivirus-y-falsos-positivos)
-- [Licencia](#licencia)
+## What it solves
 
-## Descripcion
+Retail staff need product labels *now*, from the spreadsheet they already have. EtiquetarApp reads the Excel file, validates the data (catching duplicated or malformed codes before they hit the printer), renders barcode labels sized for thermal printers, and prints — no cloud, no account, everything runs locally.
 
-Esta aplicacion corre en `localhost:5000` y esta pensada para uso local.
+## Features
 
-Flujo principal:
+- 📊 **Excel in, labels out** — reads `.xlsx`/`.xls` (openpyxl, xlrd)
+- 🏷️ **Barcode generation** — python-barcode + Pillow rendering
+- ✅ **Validation layer** — detects bad codes and false positives before printing (documented in `SOBRE_FALSOS_POSITIVOS.txt`)
+- 🖨️ **Thermal-printer ready** — label layout tuned for thermal media
+- 💻 **Zero-setup distribution** — PyInstaller executable + Inno Setup installer (`instalador.iss`), batch launchers for one-click start
+- 🔒 **Fully offline** — runs on localhost, data never leaves the machine
 
-1. Subes un archivo Excel (`.xlsx`, `.xlsm`, `.xls`).
-2. Seleccionas y preparas datos para etiqueta.
-3. Generas codigos de barras.
-4. Imprimes etiquetas con vista previa.
+## Tech Stack
 
-## Caracteristicas
+Python · Flask (+ flask-compress) · openpyxl / xlrd · python-barcode · Pillow · PyInstaller + Inno Setup
 
-- Lectura de Excel con soporte de hoja y fila de encabezados configurable.
-- Generacion de codigo de barras individual y por lote.
-- Validaciones de entrada y manejo consistente de errores.
-- Cabeceras de seguridad HTTP y compresion de respuestas.
-- Modo desarrollo con Python y opcion de distribuir como ejecutable Windows.
+## Getting Started
 
-## Tecnologias
-
-- Python
-- Flask
-- OpenPyXL
-- xlrd
-- python-barcode + Pillow
-- PyInstaller
-
-## Requisitos
-
-- Windows 10/11
-- Python 3.9 o superior (para modo desarrollo)
-- Navegador moderno (Edge, Chrome o Firefox)
-
-## Inicio rapido
-
-### Opcion 1: Ejecutable
-
-1. Abre la carpeta `dist/EtiquetarApp/`.
-2. Ejecuta `INICIAR_APLICACION.bat`.
-3. Se abrira el navegador en `http://localhost:5000`.
-
-### Opcion 2: Scripts de Python
-
-```bat
-instalar.bat
-iniciar.bat
-```
-
-## Uso de desarrollo
-
-Si prefieres correrlo manualmente:
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate
+```bash
 pip install -r requirements.txt
-python app.py
+python app.py            # open http://localhost:5000
 ```
 
-La app quedara disponible en `http://localhost:5000`.
+Or build the Windows executable:
 
-## Construccion de ejecutable
-
-```bat
-construir_ejecutable.bat
+```bash
+construir_ejecutable.bat   # PyInstaller build
+crear_instalador.bat       # Inno Setup installer
 ```
 
-El resultado se genera en `dist/EtiquetarApp/`.
+---
 
-## Estructura del proyecto
+## 🇪🇸 Español
 
-```text
-label_app/
-  api/routes.py            # Endpoints Flask
-  services/excel_service.py
-  services/barcode_service.py
-  validators.py
-  middleware.py
-  errors.py
-  config.py
-static/
-templates/
-app.py                     # Punto de entrada
-app.spec                   # Build PyInstaller
+**Aplicación web local que convierte listas de productos en Excel en etiquetas térmicas imprimibles** — con generación automática de códigos de barras, validaciones de datos e instalador de Windows para usuarios no técnicos.
+
+**Funcionalidades:** lee `.xlsx`/`.xls`, genera códigos de barras, valida códigos incorrectos antes de imprimir, diseño listo para impresoras térmicas, ejecutable PyInstaller con instalador Inno Setup, y funciona 100% offline en localhost.
+
+```bash
+pip install -r requirements.txt && python app.py
 ```
-
-## API principal
-
-- `GET /`: renderiza la interfaz.
-- `POST /upload`: valida y procesa el archivo Excel.
-- `POST /barcode`: genera un codigo de barras (base64).
-- `POST /barcode_batch`: genera codigos de barras por lote.
-
-## Seguridad y limites
-
-El proyecto incluye protecciones por defecto:
-
-- Tamano maximo de upload: 50 MB.
-- Limite de filas y columnas en Excel.
-- Limite de cantidad y tamano en lotes de codigos de barras.
-- Validaciones de tipo/formato en payloads.
-- Cabeceras de seguridad HTTP y controles de rendimiento.
-
-Los limites se definen en `label_app/config.py`.
-
-## Antivirus y falsos positivos
-
-Los ejecutables empaquetados con PyInstaller pueden marcarse como sospechosos por heuristica (falso positivo), especialmente si:
-
-- no tienen firma digital,
-- son binarios nuevos,
-- autoextraen recursos internos.
-
-Archivos relacionados:
-
-- `SOBRE_FALSOS_POSITIVOS.txt`
-
-## Licencia
-
-Uso propietario. Contacta al desarrollador para permisos de distribucion comercial.
