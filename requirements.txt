@@ -5,3 +5,4 @@ xlrd
 python-barcode[images]
 Pillow
 pyinstaller
+gunicorn
